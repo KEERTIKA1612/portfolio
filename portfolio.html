@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Keertika's Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Exo+2:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;font-family:'Exo 2',sans-serif;cursor:none;}
+a{text-decoration:none;color:inherit;}
+
+/* ── CUSTOM CURSOR ── */
+#cur{position:fixed;width:16px;height:16px;border:2px solid #a78bfa;border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .2s,height .2s,border-color .2s;}
+#cur2{position:fixed;width:5px;height:5px;background:#c084fc;border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);}
+body.ch #cur{width:28px;height:28px;border-color:#e879f9;}
+
+/* ── SECTIONS (full-screen pages) ── */
+.page{
+  position:fixed;inset:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;
+  transition:opacity .7s cubic-bezier(.4,0,.2,1);
+  overflow:hidden;
+}
+.page.active{opacity:1;pointer-events:all;}
+
+/* ── STARS CANVAS ── */
+#stars-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;}
+
+/* ── PERSISTENT UI ── */
+#contact-btn{
+  position:fixed;top:22px;right:28px;z-index:800;
+  font-family:'Orbitron',monospace;font-size:.78rem;font-weight:700;
+  letter-spacing:.15em;color:#fff;
+  cursor:none;transition:color .2s,text-shadow .2s;
+  text-transform:uppercase;
+}
+#contact-btn:hover{color:#c084fc;text-shadow:0 0 16px #c084fc;}
+
+/* Social sidebar */
+#sidebar{
+  position:fixed;left:22px;top:50%;transform:translateY(-50%);
+  z-index:800;display:flex;flex-direction:column;gap:14px;
+}
+.soc-btn{
+  width:36px;height:36px;border-radius:8px;
+  border:1px solid rgba(255,255,255,0.25);
+  background:rgba(20,10,40,0.6);backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;
+  color:rgba(255,255,255,0.7);font-size:.95rem;cursor:none;
+  transition:border-color .2s,color .2s,background .2s,transform .2s;
+}
+.soc-btn:hover{border-color:#a78bfa;color:#a78bfa;background:rgba(167,139,250,.15);transform:scale(1.1);}
+
+/* Press / Scroll corners */
+#press-corner{position:fixed;bottom:22px;left:22px;z-index:800;text-align:center;}
+#scroll-corner{position:fixed;bottom:22px;right:22px;z-index:800;text-align:center;}
+.corner-label{font-family:'Orbitron',monospace;font-size:.55rem;letter-spacing:.2em;color:rgba(255,255,255,.5);text-transform:uppercase;margin-bottom:6px;}
+.corner-icon{
+  width:36px;height:36px;border-radius:50%;
+  border:1.5px solid rgba(255,255,255,.4);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.95rem;color:rgba(255,255,255,.6);cursor:none;
+  transition:border-color .2s,color .2s;margin:0 auto;
+}
+.corner-icon:hover,.corner-icon.active{border-color:#a78bfa;color:#a78bfa;}
+#press-icon{border-radius:8px;font-size:.85rem;}
+
+/* ── SECTION TITLE STYLE (neon with lines) ── */
+.sec-title-wrap{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  margin-bottom:clamp(20px,3vw,40px);position:relative;z-index:10;
+}
+.sec-title-line{
+  display:flex;align-items:center;gap:12px;width:100%;justify-content:center;
+}
+.sec-title-bar{
+  height:2px;width:clamp(40px,8vw,100px);
+  background:linear-gradient(90deg,transparent,#a78bfa);
+}
+.sec-title-bar.right{background:linear-gradient(90deg,#a78bfa,transparent);}
+.sec-title{
+  font-family:'Orbitron',monospace;
+  font-size:clamp(1.4rem,3.5vw,2.4rem);
+  font-weight:700;letter-spacing:.12em;
+  color:#fff;text-transform:uppercase;
+  text-shadow:0 0 30px rgba(167,139,250,.8),0 0 60px rgba(167,139,250,.4);
+  border:1.5px solid rgba(167,139,250,.5);
+  padding:8px 28px;position:relative;
+}
+.sec-sub{
+  font-family:'Orbitron',monospace;font-size:.6rem;
+  letter-spacing:.25em;color:rgba(167,139,250,.7);
+  text-transform:uppercase;text-align:center;
+}
+
+/* ── PLANET + ASTRONAUT ── */
+.planet-wrap{
+  position:absolute;bottom:-18%;left:50%;transform:translateX(-50%);
+  width:min(900px,120vw);pointer-events:none;z-index:5;
+}
+.planet-svg-wrap{width:100%;aspect-ratio:1/.45;}
+
+/* Astronaut on planet */
+.astro{
+  position:absolute;
+  font-size:clamp(3rem,6vw,5rem);
+  bottom:calc(min(900px,120vw) * .22);
+  left:50%;transform:translateX(-50%);
+  z-index:6;filter:drop-shadow(0 0 20px rgba(100,200,255,.5));
+  animation:astroFloat 3.5s ease-in-out infinite;
+}
+@keyframes astroFloat{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-14px)}}
+
+/* ── CLICK-TO-OPEN BRACKET UI ── */
+.bracket-box{
+  position:relative;z-index:10;
+  padding:24px 32px;
+  max-width:min(580px,88vw);
+  animation:bracketFadeIn .5s ease both;
+  background-color: #030210;
+}
+@keyframes bracketFadeIn{from{opacity:0;transform:translateY(10px)}to{transform:none}}
+/* Bracket corners */
+.bracket-box::before,.bracket-box::after,
+.bracket-box .bc-tl,.bracket-box .bc-br{
+  content:'';position:absolute;width:22px;height:22px;
+  border-color:rgba(100,220,255,.7);border-style:solid;
+}
+.bracket-box::before{top:0;left:0;border-width:2px 0 0 2px;}
+.bracket-box::after{bottom:0;right:0;border-width:0 2px 2px 0;}
+.bracket-box .bc-tl{top:0;right:0;border-width:2px 2px 0 0;}
+.bracket-box .bc-br{bottom:0;left:0;border-width:0 0 2px 2px;}
+
+.cto-btn{
+  font-family:'Orbitron',monospace;font-size:.85rem;letter-spacing:.15em;
+  color:rgba(100,220,255,.9);text-transform:uppercase;cursor:none;
+  text-align:center;line-height:1.6;
+  transition:color .2s,text-shadow .2s;
+}
+.cto-btn:hover{color:#fff;text-shadow:0 0 20px rgba(100,220,255,.9);}
+
+.info-box{
+  color:rgba(255,255,255,.88);font-size:clamp(.8rem,1.5vw,1rem);
+  line-height:1.75;text-align:center;font-weight:300;
+}
+.info-box strong{color:#c084fc;font-weight:600;}
+.info-box .tag{
+  display:inline-block;
+  border:1px solid rgba(100,220,255,.4);
+  padding:2px 10px;border-radius:4px;
+  font-family:'Share Tech Mono',monospace;font-size:.75rem;
+  color:rgba(100,220,255,.8);margin:2px;
+}
+
+/* ── PAGE 1: HERO ── */
+#page-hero{z-index:10;}
+.hero-bg{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 0%,rgba(80,20,120,.9),transparent),
+    radial-gradient(ellipse 60% 60% at 80% 50%,rgba(40,10,80,.7),transparent),
+    linear-gradient(180deg,#0a0420 0%,#120835 40%,#1a0a3d 70%,#0d1a4a 100%);
+}
+/* Moon top-left */
+.hero-moon{
+  position:absolute;top:-60px;left:-60px;
+  width:clamp(150px,22vw,280px);height:clamp(150px,22vw,280px);
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#4a2080,#1a0840,#080218);
+  box-shadow:0 0 60px rgba(80,40,160,.4);
+  opacity:.75;z-index:2;
+}
+/* Rocky terrain silhouette */
+.terrain{
+  position:absolute;bottom:0;left:0;right:0;z-index:3;
+  height:55%;pointer-events:none;
+}
+/* Right side alien rocks */
+.rocks-right{
+  position:absolute;right:0;bottom:0;z-index:3;
+  width:clamp(80px,15vw,180px);height:clamp(120px,30vw,320px);
+  pointer-events:none;
+}
+/* Meteor */
+.meteor{
+  position:absolute;z-index:4;
+  width:clamp(60px,10vw,120px);
+  opacity:.85;pointer-events:none;
+}
+.meteor-1{top:8%;left:5%;transform:rotate(-35deg);}
+.meteor-2{top:6%;right:15%;transform:rotate(-40deg);}
+.meteor-anim{animation:meteorFly 6s linear infinite;}
+.meteor-anim2{animation:meteorFly2 9s linear infinite 2s;}
+@keyframes meteorFly{0%{opacity:0;transform:translate(-30px,-30px) rotate(-35deg)}20%{opacity:.85}80%{opacity:.85}100%{opacity:0;transform:translate(60px,60px) rotate(-35deg)}}
+@keyframes meteorFly2{0%{opacity:0;transform:translate(30px,-20px) rotate(-40deg)}20%{opacity:.85}80%{opacity:.85}100%{opacity:0;transform:translate(-40px,40px) rotate(-40deg)}}
+
+.hero-hello{
+  position:relative;z-index:10;text-align:center;
+  margin-bottom:clamp(8px,2vw,20px);
+}
+.hero-msg-line{
+  display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:4px;
+}
+.hero-msg-bar{height:1.5px;width:clamp(30px,6vw,80px);background:rgba(167,139,250,.5);}
+.hero-msg-txt{font-family:'Orbitron',monospace;font-size:.6rem;letter-spacing:.25em;color:rgba(167,139,250,.7);text-transform:uppercase;}
+.hero-big{
+  font-family:'Orbitron',monospace;
+  font-size:clamp(1.2rem,4vw,2.8rem);
+  font-weight:900;letter-spacing:.08em;color:#fff;
+  text-transform:uppercase;line-height:1.1;
+  text-shadow:0 0 40px rgba(167,139,250,.7),0 0 80px rgba(167,139,250,.3);
+}
+.hero-name-glow{
+  font-family:'Orbitron',monospace;
+  font-size:clamp(1.4rem,3.5vw,2.4rem);
+  font-weight:700;letter-spacing:.15em;text-transform:uppercase;
+  color:#c084fc;
+  text-shadow:0 0 20px #c084fc,0 0 40px rgba(192,132,252,.5),0 0 80px rgba(192,132,252,.3);
+  margin-top:clamp(8px,2vw,24px);
+  animation:namePulse 3s ease-in-out infinite;
+}
+@keyframes namePulse{0%,100%{text-shadow:0 0 20px #c084fc,0 0 40px rgba(192,132,252,.5)}50%{text-shadow:0 0 30px #c084fc,0 0 60px rgba(192,132,252,.8),0 0 100px rgba(192,132,252,.4)}}
+
+/* ── PAGE 2: ABOUT ── */
+#page-about .hero-bg{
+  background:
+    radial-gradient(ellipse 70% 60% at 30% 30%,rgba(60,20,100,.85),transparent),
+    linear-gradient(180deg,#080320 0%,#100830 50%,#0c1840 100%);
+}
+
+/* ── PAGE 3: SKILLS ── */
+#page-skills .hero-bg{
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 80%,rgba(30,60,20,.8),transparent),
+    radial-gradient(ellipse 50% 50% at 20% 20%,rgba(80,60,10,.5),transparent),
+    linear-gradient(180deg,#0a1408 0%,#14200c 40%,#1a2810 70%,#0c1a14 100%);
+}
+.skills-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:8px;max-width:min(680px,90vw);
+  position:relative;z-index:10;
+  margin-top:10px;
+}
+.skill-cell{
+  border:1.5px solid rgba(100,200,255,.35);
+  background:rgba(10,20,40,.5);backdrop-filter:blur(4px);
+  padding:10px 6px;border-radius:4px;text-align:center;
+  font-family:'Share Tech Mono',monospace;font-size:.72rem;
+  color:rgba(255,255,255,.8);letter-spacing:.05em;
+  transition:border-color .2s,background .2s,transform .2s,color .2s;
+  cursor:default;
+}
+.skill-cell:hover{
+  border-color:#a78bfa;background:rgba(167,139,250,.15);
+  color:#fff;transform:scale(1.05);
+  box-shadow:0 0 16px rgba(167,139,250,.3);
+}
+.skills-subtitle{
+  font-family:'Orbitron',monospace;font-size:.75rem;
+  font-weight:700;letter-spacing:.15em;color:#e2e8f0;
+  text-transform:uppercase;margin-bottom:14px;
+  position:relative;z-index:10;text-align:center;
+}
+/* Mushroom alien landscape */
+.mushroom-bg{
+  position:absolute;bottom:0;left:0;right:0;z-index:3;pointer-events:none;
+}
+
+/* ── PAGE 4: PROJECTS ── */
+#page-projects .hero-bg{
+  background:
+    radial-gradient(ellipse 70% 70% at 50% 70%,rgba(10,30,80,.9),transparent),
+    radial-gradient(ellipse 50% 50% at 80% 20%,rgba(40,10,60,.6),transparent),
+    linear-gradient(180deg,#050818 0%,#0a1028 50%,#060e22 100%);
+}
+.proj-nav{position:absolute;z-index:20;top:50%;transform:translateY(-50%);}
+.proj-nav.left{left:clamp(10px,3vw,40px);}
+.proj-nav.right{right:clamp(10px,3vw,40px);}
+.proj-arrow{
+  font-size:clamp(1.5rem,3vw,2.5rem);
+  color:rgba(167,139,250,.5);cursor:none;
+  transition:color .2s,transform .2s;
+  user-select:none;
+}
+.proj-arrow:hover{color:#a78bfa;transform:scale(1.2);}
+.proj-name{
+  font-family:'Orbitron',monospace;
+  font-size:clamp(.9rem,2.5vw,1.6rem);
+  font-weight:700;letter-spacing:.1em;color:#e2e8f0;
+  text-transform:uppercase;text-align:center;
+  position:relative;z-index:10;margin-bottom:clamp(10px,2vw,24px);
+  text-shadow:0 0 20px rgba(255,255,255,.3);
+}
+.proj-num{color:rgba(167,139,250,.6);font-size:.8em;}
+
+/* ── PAGE 5: EXPERIENCE ── */
+#page-exp .hero-bg{
+  background:
+    radial-gradient(ellipse 80% 60% at 40% 30%,rgba(60,20,100,.9),transparent),
+    radial-gradient(ellipse 40% 40% at 85% 60%,rgba(100,60,10,.4),transparent),
+    linear-gradient(180deg,#0c0420 0%,#160830 50%,#1a0c3a 100%);
+}
+.exp-name{
+  font-family:'Orbitron',monospace;
+  font-size:clamp(1rem,3vw,2rem);
+  font-weight:900;letter-spacing:.08em;color:#fff;
+  text-transform:uppercase;text-align:center;
+  position:relative;z-index:10;margin-bottom:6px;
+  text-shadow:0 0 30px rgba(255,255,255,.4);
+}
+.exp-date{
+  font-family:'Share Tech Mono',monospace;font-size:clamp(.7rem,1.5vw,1rem);
+  color:rgba(200,200,255,.7);letter-spacing:.08em;text-align:center;
+  position:relative;z-index:10;margin-bottom:clamp(12px,2vw,28px);
+}
+/* Extra moons */
+.moon-tl{position:absolute;top:-20px;left:-20px;width:clamp(100px,16vw,200px);height:clamp(100px,16vw,200px);border-radius:50%;background:radial-gradient(circle at 35% 35%,#3a1860,#120830,#060210);opacity:.6;z-index:2;}
+.moon-tr{position:absolute;top:-10px;right:-10px;width:clamp(60px,10vw,120px);height:clamp(60px,10vw,120px);border-radius:50%;background:radial-gradient(circle at 40% 40%,#2a3060,#0c1430,#050812);opacity:.5;z-index:2;}
+
+/* ── PAGE 6: CONTACT ── */
+#page-contact{z-index:10;}
+#page-contact .hero-bg{
+  background:
+    radial-gradient(ellipse 60% 70% at 60% 20%,rgba(10,30,80,.8),transparent),
+    linear-gradient(180deg,#04080e 0%,#060c18 40%,#040a14 100%);
+}
+.contact-form-wrap{
+  position:relative;z-index:10;
+  width:min(620px,90vw);
+  display:flex;flex-direction:column;gap:18px;
+}
+.cf-row{display:flex;align-items:flex-start;gap:20px;}
+.cf-label{
+  font-family:'Orbitron',monospace;font-size:.75rem;font-weight:700;
+  letter-spacing:.15em;color:#fff;text-transform:uppercase;
+  min-width:90px;padding-top:12px;
+}
+.cf-input,.cf-textarea{
+  flex:1;background:rgba(167,139,250,.12);
+  border:1px solid rgba(167,139,250,.3);
+  border-radius:4px;padding:12px 16px;
+  color:rgba(255,255,255,.7);font-family:'Share Tech Mono',monospace;font-size:.8rem;
+  letter-spacing:.05em;outline:none;
+  transition:border-color .2s,background .2s;
+}
+.cf-input:focus,.cf-textarea:focus{border-color:#a78bfa;background:rgba(167,139,250,.2);}
+.cf-input::placeholder,.cf-textarea::placeholder{color:rgba(167,139,250,.4);letter-spacing:.12em;text-transform:uppercase;}
+.cf-textarea{height:90px;resize:none;}
+.cf-submit{
+  font-family:'Orbitron',monospace;font-size:.75rem;font-weight:700;
+  letter-spacing:.15em;text-transform:uppercase;
+  background:rgba(167,139,250,.2);border:1.5px solid rgba(167,139,250,.5);
+  color:#c084fc;padding:12px 32px;border-radius:4px;cursor:none;
+  transition:background .2s,border-color .2s,color .2s,box-shadow .2s;
+  align-self:flex-end;
+}
+.cf-submit:hover{background:rgba(167,139,250,.4);border-color:#a78bfa;color:#fff;box-shadow:0 0 24px rgba(167,139,250,.4);}
+/* Go Back */
+#go-back{
+  position:fixed;top:22px;left:22px;z-index:800;
+  font-family:'Orbitron',monospace;font-size:.72rem;letter-spacing:.12em;
+  color:rgba(255,255,255,.6);cursor:none;text-transform:uppercase;
+  transition:color .2s;display:none;
+}
+#go-back:hover{color:#a78bfa;}
+#go-back.show{display:block;}
+/* Contact social row */
+.contact-socials{
+  display:flex;gap:14px;justify-content:center;
+  position:absolute;bottom:clamp(30px,5vw,60px);left:50%;transform:translateX(-50%);z-index:10;
+}
+.cs-btn{
+  width:38px;height:38px;border-radius:8px;
+  border:1px solid rgba(255,255,255,.2);
+  background:rgba(20,10,40,.5);
+  display:flex;align-items:center;justify-content:center;
+  color:rgba(255,255,255,.6);font-size:1rem;cursor:none;
+  transition:border-color .2s,color .2s,background .2s;
+}
+.cs-btn:hover{border-color:#a78bfa;color:#a78bfa;background:rgba(167,139,250,.15);}
+
+/* ── SVG PLANET ── */
+.planet-container{
+  position:absolute;bottom:-5%;left:50%;transform:translateX(-50%);
+  width:min(820px,115vw);z-index:5;pointer-events:none;
+}
+
+/* ── SHOOTING STARS ── */
+.sstar{
+  position:fixed;top:0;left:0;
+  width:2px;height:2px;background:white;border-radius:50%;
+  pointer-events:none;z-index:2;opacity:0;
+}
+.sstar::after{
+  content:'';position:absolute;top:0;left:0;
+  width:80px;height:1.5px;
+  background:linear-gradient(to right,rgba(255,255,255,.9),transparent);
+  transform:translateX(-80px);
+}
+
+/* ── PAGE TRANSITIONS ── */
+.slide-up{animation:slideUp .6s cubic-bezier(.4,0,.2,1) both;}
+@keyframes slideUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+
+/* ── TWINKLING STARS (CSS) ── */
+.tw{position:fixed;border-radius:50%;background:white;pointer-events:none;z-index:1;animation:twinkle var(--d,3s) ease-in-out infinite var(--dl,0s);}
+@keyframes twinkle{0%,100%{opacity:var(--mo,.8)}50%{opacity:.15}}
+
+/* ── NEON FLICKER ── */
+.flicker{animation:flicker 4s ease-in-out infinite;}
+@keyframes flicker{0%,19%,21%,23%,25%,54%,56%,100%{opacity:1}20%,22%,24%,55%{opacity:.6}}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cur"></div>
+<div id="cur2"></div>
+
+<!-- STARS CANVAS -->
+<canvas id="stars-canvas"></canvas>
+
+<!-- PERSISTENT UI -->
+<div id="contact-btn" onclick="showPage('contact')">CONTACT ME</div>
+<div id="go-back" onclick="goBack()">&#60; GO BACK</div>
+
+<!-- SIDEBAR SOCIALS -->
+<div id="sidebar">
+  <a href="https://github.com/KeertikaAnand" target="_blank" class="soc-btn" title="GitHub">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+  </a>
+
+  <a href="https://www.linkedin.com/in/keertika-anand-36b5a7251/" target="_blank" class="soc-btn" title="LinkedIn">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+  </a>
+  
+</div>
+
+<!-- BOTTOM CORNERS -->
+<div id="press-corner">
+  <div class="corner-label">PRESS</div>
+  <div class="corner-icon" id="press-icon" onclick="handleEnter()">↵</div>
+</div>
+<div id="scroll-corner">
+  <div class="corner-label">SCROLL</div>
+  <div class="corner-icon" id="scroll-icon">↓</div>
+</div>
+
+<!-- ═══════════════════════ PAGE 1: HERO ═══════════════════════ -->
+<div class="page active" id="page-hero">
+  <div class="hero-bg"></div>
+
+  <!-- Moon top-left -->
+  <div class="hero-moon"></div>
+
+  <!-- Meteors -->
+  <div class="meteor meteor-1 meteor-anim">
+    <svg width="100%" viewBox="0 0 120 40" fill="none">
+      <ellipse cx="20" cy="20" rx="16" ry="10" fill="rgba(100,60,180,.7)" transform="rotate(-35 20 20)"/>
+      <line x1="30" y1="12" x2="110" y2="2" stroke="rgba(180,120,255,.6)" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="34" y1="16" x2="108" y2="10" stroke="rgba(180,120,255,.3)" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <div class="meteor meteor-2 meteor-anim2">
+    <svg width="80%" viewBox="0 0 100 30" fill="none">
+      <ellipse cx="15" cy="15" rx="12" ry="7" fill="rgba(80,40,140,.7)" transform="rotate(-40 15 15)"/>
+      <line x1="24" y1="9" x2="92" y2="1" stroke="rgba(150,100,220,.5)" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <!-- Title badge -->
+  <div class="hero-hello slide-up" style="position:relative;z-index:10;text-align:center;">
+    <div class="hero-msg-line">
+      <div class="hero-msg-bar"></div>
+      <div class="hero-msg-txt">A message from earth</div>
+      <div class="hero-msg-bar" style="background:linear-gradient(90deg,rgba(167,139,250,.5),transparent);"></div>
+    </div>
+    <div class="hero-big flicker">HELLO FELLOW GALAXY MEMBER</div>
+    <div class="hero-msg-line" style="margin-top:4px;">
+      <div class="hero-msg-txt">A message from earth</div>
+      <div class="hero-msg-bar" style="width:clamp(40px,12vw,160px);background:linear-gradient(90deg,rgba(167,139,250,.5),transparent);"></div>
+    </div>
+  </div>
+
+  <div class="hero-name-glow slide-up" style="position:relative;z-index:10;">I AM KEERTIKA</div>
+
+  <!-- Planet with astronaut -->
+  <div class="planet-container">
+    <svg viewBox="0 0 820 380" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;">
+      <!-- Glow under planet -->
+      <ellipse cx="410" cy="360" rx="380" ry="30" fill="rgba(0,180,255,0.15)" filter="url(#glow)"/>
+      <!-- Planet body -->
+      <ellipse cx="410" cy="430" rx="380" ry="380" fill="url(#planetGrad)"/>
+      <!-- Ocean patches -->
+      <ellipse cx="300" cy="360" rx="80" ry="50" fill="rgba(0,80,40,.5)" transform="rotate(-10 300 360)"/>
+      <ellipse cx="480" cy="330" rx="60" ry="40" fill="rgba(0,100,50,.4)" transform="rotate(15 480 330)"/>
+      <ellipse cx="380" cy="400" rx="90" ry="35" fill="rgba(0,70,35,.4)" transform="rotate(-5 380 400)"/>
+      <!-- Atmosphere glow ring -->
+      <ellipse cx="410" cy="430" rx="384" ry="384" fill="none" stroke="rgba(0,200,255,.25)" stroke-width="8"/>
+      <ellipse cx="410" cy="430" rx="392" ry="392" fill="none" stroke="rgba(0,200,255,.12)" stroke-width="4"/>
+      <!-- Highlight top -->
+      <ellipse cx="360" cy="290" rx="120" ry="40" fill="rgba(100,220,255,.12)" transform="rotate(-15 360 290)"/>
+      <defs>
+        <radialGradient id="planetGrad" cx="40%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#1a8ab0"/>
+          <stop offset="40%" stop-color="#0d5a80"/>
+          <stop offset="80%" stop-color="#063850"/>
+          <stop offset="100%" stop-color="#021a28"/>
+        </radialGradient>
+        <filter id="glow"><feGaussianBlur stdDeviation="8"/></filter>
+      </defs>
+    </svg>
+    <!-- Astronaut sitting on planet top -->
+    <div style="position:absolute;bottom:52%;left:50%;transform:translateX(-50%);font-size:clamp(3.5rem,6vw,5.5rem);filter:drop-shadow(0 0 20px rgba(100,200,255,.5));animation:astroFloat 3.5s ease-in-out infinite;">🧑‍🚀</div>
+  </div>
+
+  <!-- Click to open bracket -->
+  <div style="position:absolute;bottom:clamp(60px,12vw,140px);left:50%;transform:translateX(-50%);z-index:10;" id="hero-cto">
+    <div class="bracket-box" onclick="handleEnter()">
+      <div class="bc-tl"></div><div class="bc-br"></div>
+      <div class="cto-btn">CLICK.<br>TO OPEN</div>
+    </div>
+  </div>
+
+  <!-- Rocky terrain silhouette left -->
+  <svg style="position:absolute;bottom:0;left:0;z-index:4;pointer-events:none;width:clamp(80px,14vw,160px);" viewBox="0 0 160 320" fill="none">
+    <path d="M0 320 L0 180 L30 140 L20 100 L50 60 L40 20 L80 0 L90 40 L70 80 L100 120 L80 180 L120 220 L160 200 L160 320 Z" fill="rgba(20,8,40,.9)"/>
+  </svg>
+  <!-- Rocky terrain right -->
+  <svg style="position:absolute;bottom:0;right:0;z-index:4;pointer-events:none;width:clamp(80px,14vw,160px);" viewBox="0 0 160 320" fill="none">
+    <path d="M160 320 L160 160 L130 120 L150 80 L110 40 L130 10 L90 0 L80 50 L100 90 L60 130 L80 180 L40 220 L0 200 L0 320 Z" fill="rgba(30,5,30,.85)"/>
+    <ellipse cx="125" cy="290" rx="25" ry="16" fill="rgba(200,30,60,.35)"/>
+    <ellipse cx="110" cy="310" rx="18" ry="10" fill="rgba(180,20,50,.3)"/>
+    <ellipse cx="140" cy="305" rx="14" ry="8" fill="rgba(200,30,60,.25)"/>
+  </svg>
+</div>
+
+<!-- ═══════════════════════ PAGE 2: ABOUT ═══════════════════════ -->
+<div class="page" id="page-about">
+  <div class="hero-bg"></div>
+  <div class="hero-moon" style="opacity:.5;"></div>
+  <div class="meteor meteor-1 meteor-anim" style="top:6%;left:4%;"></div>
+  <div class="meteor meteor-2 meteor-anim2" style="top:8%;right:12%;"></div>
+
+  <div class="sec-title-wrap slide-up" style="position:relative;z-index:10;">
+    <div class="sec-title-line">
+      <div class="sec-title-bar"></div>
+      <div class="sec-title">ABOUT ME</div>
+      <div class="sec-title-bar right"></div>
+    </div>
+    <div class="sec-sub">A MESSAGE FROM EARTH</div>
+  </div>
+
+  <div class="hero-name-glow slide-up" style="position:relative;z-index:10;font-size:clamp(1rem,2.5vw,1.6rem);margin-bottom:clamp(10px,2vw,20px);">I AM KEERTIKA ANAND</div>
+
+  <!-- Planet -->
+  <div class="planet-container" style="bottom:-8%;">
+    <svg viewBox="0 0 820 380" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;">
+      <ellipse cx="410" cy="430" rx="380" ry="380" fill="url(#planetGrad2)"/>
+      <ellipse cx="300" cy="360" rx="80" ry="50" fill="rgba(0,80,40,.5)" transform="rotate(-10 300 360)"/>
+      <ellipse cx="480" cy="330" rx="60" ry="40" fill="rgba(0,100,50,.4)" transform="rotate(15 480 330)"/>
+      <ellipse cx="410" cy="430" rx="384" ry="384" fill="none" stroke="rgba(0,200,255,.2)" stroke-width="8"/>
+      <defs>
+        <radialGradient id="planetGrad2" cx="40%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#1a8ab0"/>
+          <stop offset="50%" stop-color="#0a4060"/>
+          <stop offset="100%" stop-color="#021828"/>
+        </radialGradient>
+      </defs>
+    </svg>
+    <div style="position:absolute;bottom:52%;left:50%;transform:translateX(-50%);font-size:clamp(3rem,5vw,4.5rem);animation:astroFloat 3.5s ease-in-out infinite 0.5s;">💻</div>
+  </div>
+
+  <!-- Info box -->
+  <div style="position:absolute;bottom:clamp(50px,10vw,120px);left:50%;transform:translateX(-50%);z-index:10;width:min(600px,88vw);" id="about-info" class="hidden">
+    <div class="bracket-box">
+      <div class="bc-tl"></div><div class="bc-br"></div>
+      <div class="info-box">
+        I'm a <strong>Full Stack Developer</strong> & final-year M.Sc Software Systems student at <strong>Coimbatore Institute of Technology</strong>. I build full stack applications, ML systems and AI models . I engineer systems that matter — from Vue.js frontends to NestJS backends.<br><br>
+        <span class="tag">keertika1612@gmail.com</span>
+        <span class="tag">Coimbatore, India</span>
+       
+      </div>
+    </div>
+  </div>
+  <div style="position:absolute;bottom:clamp(50px,10vw,120px);left:50%;transform:translateX(-50%);z-index:10;" id="about-cto">
+    <div class="bracket-box" onclick="toggleInfo('about-info','about-cto')">
+      <div class="bc-tl"></div><div class="bc-br"></div>
+      <div class="cto-btn">CLICK.<br>TO OPEN</div>
+    </div>
+  </div>
+  <!-- Left rocks -->
+  <svg style="position:absolute;bottom:0;left:0;z-index:4;pointer-events:none;width:clamp(60px,12vw,140px);" viewBox="0 0 140 280" fill="none"><path d="M0 280 L0 160 L25 120 L15 80 L45 40 L35 10 L70 0 L80 40 L60 80 L90 110 L70 160 L110 200 L140 180 L140 280Z" fill="rgba(25,8,40,.9)"/></svg>
+  <svg style="position:absolute;bottom:0;right:0;z-index:4;pointer-events:none;width:clamp(60px,12vw,140px);" viewBox="0 0 140 280" fill="none"><path d="M140 280 L140 140 L110 100 L130 60 L90 30 L110 5 L75 0 L65 45 L85 75 L50 110 L65 160 L30 200 L0 180 L0 280Z" fill="rgba(30,5,30,.85)"/></svg>
+</div>
+
+<!-- ═══════════════════════ PAGE 3: SKILLS ═══════════════════════ -->
+<div class="page" id="page-skills">
+  <div class="hero-bg"></div>
+
+  <!-- Mushroom alien landscape SVG -->
+  <svg style="position:absolute;bottom:0;left:0;right:0;width:100%;z-index:3;pointer-events:none;" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMax slice" fill="none">
+    <!-- Ground -->
+    <rect x="0" y="320" width="1000" height="80" fill="rgba(20,30,10,.8)"/>
+    <!-- Mushroom 1 big left -->
+    <ellipse cx="120" cy="200" rx="90" ry="50" fill="rgba(60,50,10,.8)"/>
+    <rect x="110" y="200" width="20" height="130" fill="rgba(40,35,8,.7)"/>
+    <line x1="120" y1="240" x2="80" y2="290" stroke="rgba(80,60,10,.5)" stroke-width="2"/>
+    <line x1="120" y1="250" x2="160" y2="300" stroke="rgba(80,60,10,.5)" stroke-width="2"/>
+    <ellipse cx="120" cy="202" rx="86" ry="46" fill="none" stroke="rgba(200,160,20,.2)" stroke-width="2"/>
+    <!-- Glow under mushroom -->
+    <ellipse cx="120" cy="325" rx="40" ry="8" fill="rgba(200,160,0,.15)"/>
+    <!-- Mushroom 2 big right -->
+    <ellipse cx="880" cy="180" rx="100" ry="55" fill="rgba(50,20,10,.75)"/>
+    <rect x="870" y="180" width="20" height="150" fill="rgba(40,15,8,.7)"/>
+    <ellipse cx="880" cy="325" rx="45" ry="8" fill="rgba(200,160,0,.12)"/>
+    <!-- Small mushrooms -->
+    <ellipse cx="300" cy="290" rx="35" ry="18" fill="rgba(50,40,8,.7)"/>
+    <rect x="295" y="290" width="10" height="40" fill="rgba(40,30,6,.6)"/>
+    <ellipse cx="700" cy="295" rx="30" ry="16" fill="rgba(40,30,8,.65)"/>
+    <rect x="695" y="295" width="10" height="35" fill="rgba(35,25,6,.6)"/>
+    <!-- Glowing plants -->
+    <circle cx="220" cy="315" r="5" fill="rgba(180,20,50,.5)"/>
+    <circle cx="760" cy="318" r="4" fill="rgba(180,20,50,.45)"/>
+    <!-- Planet peek bottom center -->
+    <ellipse cx="500" cy="500" rx="350" ry="350" fill="url(#pGrad3)"/>
+    <ellipse cx="500" cy="500" rx="354" ry="354" fill="none" stroke="rgba(0,200,255,.2)" stroke-width="6"/>
+    <defs>
+      <radialGradient id="pGrad3" cx="40%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#1a8ab0"/>
+        <stop offset="50%" stop-color="#0a4060"/>
+        <stop offset="100%" stop-color="#021828"/>
+      </radialGradient>
+    </defs>
+  </svg>
+
+  <div class="sec-title-wrap" style="position:relative;z-index:10;">
+    <div class="sec-title-line">
+      <div class="sec-title-bar"></div>
+      <div class="sec-title flicker">MY SKILLS</div>
+      <div class="sec-title-bar right"></div>
+    </div>
+  </div>
+
+  <div class="skills-subtitle">HERE IS A LIST OF SOME OF MY SKILLS</div>
+
+  <!-- Astronaut standing in middle of grid -->
+  <div style="position:relative;z-index:12;">
+    <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) translateY(-55px);font-size:clamp(2.5rem,4vw,3.5rem);z-index:13;filter:drop-shadow(0 0 15px rgba(100,200,255,.5));animation:astroFloat 3s ease-in-out infinite;">🧑‍🚀</div>
+    <div class="skills-grid" style="position:relative;z-index:12;">
+      <div class="skill-cell">React.js</div>
+      <div class="skill-cell">Vue.js</div>
+      <div class="skill-cell">TypeScript</div>
+      <div class="skill-cell">JavaScript</div>
+      <div class="skill-cell">NestJS</div>
+      <div class="skill-cell">Node.js</div>
+      <div class="skill-cell">FastAPI</div>
+      <div class="skill-cell">Python</div>
+      <div class="skill-cell">PostgreSQL</div>
+      <div class="skill-cell">MongoDB</div>
+      <div class="skill-cell">MySQL</div>
+      <div class="skill-cell">SQLite</div>
+      <div class="skill-cell">Scikit-learn</div>
+      <div class="skill-cell">Pandas</div>
+      <div class="skill-cell">Tailwind</div>
+      <div class="skill-cell">REST APIs</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ PAGE 4: PROJECTS ═══════════════════════ -->
+<div class="page" id="page-projects">
+  <div class="hero-bg"></div>
+
+  <!-- Floating asteroid rocks -->
+  <svg style="position:absolute;top:10%;left:5%;z-index:3;pointer-events:none;width:clamp(60px,10vw,120px);opacity:.7;" viewBox="0 0 120 80" fill="none">
+    <polygon points="20,10 60,0 100,20 110,60 80,75 30,70 5,50" fill="rgba(20,20,40,.8)" stroke="rgba(100,80,160,.3)" stroke-width="1"/>
+    <polygon points="10,30 40,15 70,25 65,55 35,60 8,50" fill="rgba(30,25,50,.7)"/>
+  </svg>
+  <svg style="position:absolute;top:15%;right:8%;z-index:3;pointer-events:none;width:clamp(50px,8vw,90px);opacity:.65;" viewBox="0 0 90 60" fill="none">
+    <polygon points="15,8 55,0 80,18 75,50 45,58 10,48" fill="rgba(20,18,38,.8)" stroke="rgba(80,60,140,.3)" stroke-width="1"/>
+  </svg>
+  <svg style="position:absolute;top:30%;left:2%;z-index:3;pointer-events:none;width:clamp(30px,5vw,60px);opacity:.55;" viewBox="0 0 60 40" fill="none">
+    <polygon points="10,5 40,0 55,15 50,35 20,38 5,25" fill="rgba(25,20,45,.8)"/>
+  </svg>
+  <!-- Moon bg -->
+  <div style="position:absolute;top:-80px;left:60px;width:clamp(120px,18vw,220px);height:clamp(120px,18vw,220px);border-radius:50%;background:radial-gradient(circle at 35% 35%,#2a1860,#0c0820,#030210);opacity:.5;z-index:2;"></div>
+
+  <div class="sec-title-wrap" style="position:relative;z-index:10;">
+    <div class="sec-title-line">
+      <div class="sec-title-bar"></div>
+      <div class="sec-title flicker">MY PROJECTS</div>
+      <div class="sec-title-bar right"></div>
+    </div>
+  </div>
+
+  <!-- Project nav arrows -->
+  <div class="proj-nav left" onclick="changeProject(-1)"><div class="proj-arrow">◁</div></div>
+  <div class="proj-nav right" onclick="changeProject(1)"><div class="proj-arrow">▷</div></div>
+
+  <div class="proj-name" id="proj-name">
+    <span class="proj-num" id="proj-num">PROJECT 1 : </span><span id="proj-title">CINEMANOV — MOVIE BOOKING</span>
+  </div>
+
+  <!-- Planet -->
+  <div class="planet-container" style="bottom:-8%;">
+    <svg viewBox="0 0 820 380" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;">
+      <ellipse cx="410" cy="430" rx="380" ry="380" fill="url(#pGradP)"/>
+      <ellipse cx="300" cy="360" rx="80" ry="50" fill="rgba(0,80,40,.45)" transform="rotate(-10 300 360)"/>
+      <ellipse cx="480" cy="330" rx="60" ry="40" fill="rgba(0,100,50,.35)" transform="rotate(15 480 330)"/>
+      <ellipse cx="410" cy="430" rx="384" ry="384" fill="none" stroke="rgba(0,200,255,.2)" stroke-width="8"/>
+      <defs>
+        <radialGradient id="pGradP" cx="40%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#1a8ab0"/>
+          <stop offset="50%" stop-color="#094060"/>
+          <stop offset="100%" stop-color="#021828"/>
+        </radialGradient>
+      </defs>
+    </svg>
+    <div style="position:absolute;bottom:52%;left:50%;transform:translateX(-50%);font-size:clamp(3rem,5vw,4.5rem);animation:astroFloat 3.5s ease-in-out infinite;">🧑‍🚀</div>
+  </div>
+
+  <!-- Project info / click-to-open -->
+  <div style="position:absolute;bottom:clamp(50px,10vw,120px);left:50%;transform:translateX(-50%);z-index:10;width:min(580px,88vw);" id="proj-info" class="hidden">
+    <div class="bracket-box">
+      <div class="bc-tl"></div><div class="bc-br"></div>
+      <div class="info-box" id="proj-desc">
+        Production-grade MERN app with seat selection, booking confirmations, and admin panel. Scaled to <strong>500+ active users</strong> with <strong>30% reduction</strong> in admin workload.<br><br>
+        <span class="tag">MongoDB</span><span class="tag">Express</span><span class="tag">React</span><span class="tag">Node.js</span>
+        <br><br>
+        <div style="margin-top:6px;">
+          <a href="https://flixfare-client.vercel.app/" target="_blank" style="display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(100,220,255,.4);padding:5px 14px;border-radius:4px;font-family:'Share Tech Mono',monospace;font-size:.72rem;color:rgba(100,220,255,.8);transition:all .2s;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+            VIEW ON GITHUB
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="position:absolute;bottom:clamp(50px,10vw,120px);left:50%;transform:translateX(-50%);z-index:10;" id="proj-cto">
+    <div class="bracket-box" onclick="toggleInfo('proj-info','proj-cto')">
+      <div class="bc-tl"></div><div class="bc-br"></div>
+      <div class="cto-btn">CLICK.<br>TO OPEN</div>
+    </div>
+  </div>
+
+  <!-- Side rocks -->
+  <svg style="position:absolute;bottom:0;right:0;z-index:4;pointer-events:none;width:clamp(50px,10vw,120px);" viewBox="0 0 120 260" fill="none">
+    <path d="M120 260 L120 120 L95 85 L115 50 L75 20 L95 0 L60 0 L50 40 L70 70 L40 100 L55 150 L20 180 L0 165 L0 260Z" fill="rgba(15,5,30,.85)"/>
+  </svg>
+</div>
+
+<!-- ═══════════════════════ PAGE 5: EXPERIENCE ═══════════════════════ -->
+<div class="page" id="page-exp">
+  <div class="hero-bg"></div>
+  <div class="moon-tl"></div>
+  <div class="moon-tr"></div>
+
+  <!-- Floating rocks -->
+  <svg style="position:absolute;top:18%;left:6%;z-index:3;pointer-events:none;width:clamp(50px,8vw,100px);opacity:.65;" viewBox="0 0 100 70" fill="none">
+    <polygon points="18,8 60,0 88,20 82,58 48,66 12,52" fill="rgba(20,15,40,.8)" stroke="rgba(100,80,160,.25)" stroke-width="1"/>
+  </svg>
+  <svg style="position:absolute;top:22%;right:5%;z-index:3;pointer-events:none;width:clamp(40px,6vw,80px);opacity:.6;" viewBox="0 0 80 55" fill="none">
+    <polygon points="12,6 50,0 72,18 68,46 38,54 8,42" fill="rgba(25,18,45,.8)"/>
+  </svg>
+  <!-- Gold highlights -->
+  <div style="position:absolute;bottom:20%;left:4%;z-index:3;width:clamp(20px,3vw,40px);height:clamp(20px,3vw,40px);border-radius:50%;background:rgba(200,160,20,.5);filter:blur(8px);pointer-events:none;animation:twinkle 2s ease-in-out infinite;"></div>
+  <div style="position:absolute;bottom:15%;right:6%;z-index:3;width:clamp(15px,2vw,30px);height:clamp(15px,2vw,30px);border-radius:50%;background:rgba(200,140,20,.4);filter:blur(6px);pointer-events:none;animation:twinkle 3s ease-in-out infinite 1s;"></div>
+
+  <div class="sec-title-wrap" style="position:relative;z-index:10;">
+    <div class="sec-title-line">
+      <div class="sec-title-bar"></div>
+      <div class="sec-title flicker">MY WORK EXPERIENCE</div>
+      <div class="sec-title-bar right"></div>
+    </div>
+  </div>
+
+  <!-- Exp nav -->
+  <div class="proj-nav left" onclick="changeExp(-1)"><div class="proj-arrow">◁</div></div>
+  <div class="proj-nav right" onclick="changeExp(1)"><div class="proj-arrow">▷</div></div>
+
+  <div class="exp-name" id="exp-name">FULL STACK DEVELOPER INTERN</div>
+  <div class="exp-date" id="exp-date">APRIL 2025 — NOVEMBER 2025</div>
+
+  <!-- Planet -->
+  <div class="planet-container" style="bottom:-6%;">
+    <svg viewBox="0 0 820 380" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;">
+      <ellipse cx="410" cy="430" rx="380" ry="380" fill="url(#pGradE)"/>
+      <ellipse cx="300" cy="380" rx="70" ry="45" fill="rgba(0,80,60,.5)" transform="rotate(-8 300 380)"/>
+      <ellipse cx="520" cy="350" rx="55" ry="35" fill="rgba(0,100,70,.4)"/>
+      <ellipse cx="410" cy="430" rx="384" ry="384" fill="none" stroke="rgba(0,200,255,.18)" stroke-width="8"/>
+      <defs>
+        <radialGradient id="pGradE" cx="40%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#1a8ab0"/>
+          <stop offset="50%" stop-color="#0a4060"/>
+          <stop offset="100%" stop-color="#021828"/>
+        </radialGradient>
+      </defs>
+    </svg>
+    <!-- Dabbing astronaut -->
+    <div style="position:absolute;bottom:52%;left:50%;transform:translateX(-50%);font-size:clamp(3rem,5vw,4.5rem);animation:astroFloat 4s ease-in-out infinite;">🕺</div>
+  </div>
+
+  <div style="position:absolute;bottom:clamp(50px,10vw,120px);left:50%;transform:translateX(-50%);z-index:10;width:min(580px,88vw);" id="exp-info" class="hidden">
+    <div class="bracket-box">
+      <div class="bc-tl"></div><div class="bc-br"></div>
+      <div class="info-box" id="exp-desc">
+        Built and shipped <strong>Passion India</strong> — a  web platform for cultural event discovery and management. Engineered <strong>Vue.js frontend</strong>, designed <strong>NestJS backend APIs</strong>, and managed <strong>PostgreSQL schemas</strong> for real organizers.<br><br>
+        <span class="tag">Vue.js</span><span class="tag">NestJS</span><span class="tag">PostgreSQL</span><span class="tag">JavaScript</span><span class="tag">REST APIs</span>
+       <br> Part of <strong>Sri varu motors website</strong> — a e-commerce website for electric vehicles.
+        Worked on <strong>React.js frontend</strong>, designed <strong>components and pages</strong>.<br><br>
+        <span class="tag">React.js</span><span class="tag">Mongo DB</span><span class="tag">JavaScript</span>
+      </div>
+     
+    </div>
+  </div>
+  <div style="position:absolute;bottom:clamp(50px,10vw,120px);left:50%;transform:translateX(-50%);z-index:10;" id="exp-cto">
+    <div class="bracket-box" onclick="toggleInfo('exp-info','exp-cto')">
+      <div class="bc-tl"></div><div class="bc-br"></div>
+      <div class="cto-btn">CLICK.<br>TO OPEN</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ PAGE 6: CONTACT ═══════════════════════ -->
+<div class="page" id="page-contact">
+  <div class="hero-bg"></div>
+
+  <!-- Space whale SVG -->
+  <svg style="position:absolute;top:5%;left:0;right:0;width:100%;z-index:3;pointer-events:none;opacity:.7;" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMid meet" fill="none">
+    <!-- Whale body -->
+    <path d="M200 120 C280 80 420 60 550 80 C680 100 780 130 820 160 C860 190 850 220 800 230 C750 240 680 220 600 200 C520 180 440 185 360 200 C280 215 220 210 180 190 C140 170 140 145 200 120Z" fill="rgba(15,30,80,.7)" stroke="rgba(60,100,200,.3)" stroke-width="2"/>
+    <!-- Whale eye -->
+    <circle cx="760" cy="160" r="10" fill="rgba(40,60,120,.8)"/>
+    <circle cx="762" cy="158" r="4" fill="rgba(150,180,255,.6)"/>
+    <!-- Gold circuit lines on whale -->
+    <path d="M300 140 L400 120 L500 130 L600 115 L700 125" stroke="rgba(200,160,20,.4)" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <path d="M350 155 L450 140 L550 148 L650 138" stroke="rgba(200,160,20,.3)" stroke-width="1" stroke-dasharray="3 4"/>
+    <!-- Glowing dots on whale -->
+    <circle cx="380" cy="138" r="3" fill="rgba(200,160,20,.7)"/>
+    <circle cx="480" cy="125" r="2.5" fill="rgba(200,160,20,.6)"/>
+    <circle cx="580" cy="130" r="3" fill="rgba(200,160,20,.7)"/>
+    <circle cx="670" cy="120" r="2" fill="rgba(200,160,20,.5)"/>
+    <!-- Tail -->
+    <path d="M180 180 C160 175 130 165 100 150 C80 140 70 125 85 115 C100 105 120 120 140 140" fill="rgba(15,30,80,.6)" stroke="rgba(60,100,200,.25)" stroke-width="1.5"/>
+    <!-- Meteor near whale -->
+    <line x1="50" y1="200" x2="120" y2="130" stroke="rgba(180,80,200,.5)" stroke-width="2"/>
+    <circle cx="50" cy="200" r="4" fill="rgba(180,80,200,.6)"/>
+    <!-- Rocks background -->
+    <path d="M0 300 L30 220 L60 240 L90 200 L130 230 L170 210 L200 280 L0 300Z" fill="rgba(8,15,35,.9)"/>
+    <path d="M820 300 L850 215 L880 240 L910 205 L950 235 L980 210 L1000 280 L1000 300Z" fill="rgba(8,15,35,.9)"/>
+    <!-- Gold ore in ground -->
+    <circle cx="80" cy="280" r="8" fill="rgba(180,130,10,.5)"/>
+    <circle cx="920" cy="275" r="7" fill="rgba(180,130,10,.45)"/>
+    <circle cx="50" cy="295" r="5" fill="rgba(160,110,8,.4)"/>
+    <!-- Stars -->
+    <circle cx="200" cy="30" r="1.5" fill="rgba(255,255,255,.6)"/>
+    <circle cx="400" cy="20" r="1" fill="rgba(255,255,255,.5)"/>
+    <circle cx="650" cy="15" r="1.5" fill="rgba(255,255,255,.55)"/>
+    <circle cx="850" cy="25" r="1" fill="rgba(255,255,255,.5)"/>
+    <circle cx="120" cy="60" r="1" fill="rgba(255,255,255,.4)"/>
+    <circle cx="750" cy="50" r="1.2" fill="rgba(255,255,255,.45)"/>
+  </svg>
+
+  <div class="sec-title-wrap" style="position:relative;z-index:10;margin-top:clamp(30px,8vw,80px);">
+    <div class="sec-title-line">
+      <div class="sec-title-bar"></div>
+      <div class="sec-title flicker">CONTACT ME</div>
+      <div class="sec-title-bar right"></div>
+    </div>
+  </div>
+<form action="https://formspree.io/f/mnjobego" method="POST" class="contact-form-wrap">
+
+  <div class="cf-row">
+    <div class="cf-label">EMAIL :</div>
+    <input class="cf-input" type="email" name="email" placeholder="YOUR EMAIL ADDRESS" required />
+  </div>
+
+  <div class="cf-row">
+    <div class="cf-label">SUBJECT :</div>
+    <input class="cf-input" type="text" name="subject" placeholder="SOMETHING SOMETHING..." />
+  </div>
+
+  <div class="cf-row">
+    <div class="cf-label">CONTENT :</div>
+    <textarea class="cf-textarea" name="message" placeholder="YOUR MESSAGE HERE..." required></textarea>
+  </div>
+
+  <button type="submit" class="cf-submit">SEND MESSAGE →</button>
+
+</form>
+
+  <!-- Bottom social icons -->
+  <div class="contact-socials">
+    <a href="https://github.com/KeertikaAnand" target="_blank" class="cs-btn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+    </a>
+  
+    <a href="https://www.linkedin.com/in/keertika-anand-36b5a7251/" target="_blank" class="cs-btn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+    </a>
+  
+  </div>
+
+  <!-- Background rocks bottom -->
+  <svg style="position:absolute;bottom:0;left:0;z-index:3;pointer-events:none;width:clamp(60px,12vw,140px);" viewBox="0 0 140 220" fill="none">
+    <path d="M0 220 L0 120 L20 90 L10 55 L35 25 L25 0 L60 0 L65 35 L45 65 L75 90 L55 140 L90 175 L140 160 L140 220Z" fill="rgba(8,12,28,.95)"/>
+    <circle cx="25" cy="190" r="12" fill="rgba(180,120,10,.4)"/>
+    <circle cx="15" cy="205" r="8" fill="rgba(160,100,8,.35)"/>
+  </svg>
+  <svg style="position:absolute;bottom:0;right:0;z-index:3;pointer-events:none;width:clamp(60px,12vw,140px);" viewBox="0 0 140 220" fill="none">
+    <path d="M140 220 L140 115 L120 85 L135 50 L100 20 L120 0 L80 0 L75 38 L95 68 L60 92 L78 142 L40 178 L0 165 L0 220Z" fill="rgba(8,12,28,.95)"/>
+    <circle cx="115" cy="192" r="11" fill="rgba(180,120,10,.38)"/>
+    <circle cx="128" cy="207" r="7" fill="rgba(160,100,8,.32)"/>
+  </svg>
+</div>
+
+<script>
+/* ── CURSOR ── */
+const cur = document.getElementById('cur');
+const cur2 = document.getElementById('cur2');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur2.style.left=mx+'px';cur2.style.top=my+'px';});
+(function animCur(){rx+=(mx-rx)*.15;ry+=(my-ry)*.15;cur.style.left=rx+'px';cur.style.top=ry+'px';requestAnimationFrame(animCur);})();
+document.querySelectorAll('a,button,.bracket-box,.skill-cell,.proj-arrow,.soc-btn,.cs-btn').forEach(el=>{
+  el.addEventListener('mouseenter',()=>document.body.classList.add('ch'));
+  el.addEventListener('mouseleave',()=>document.body.classList.remove('ch'));
+});
+
+/* ── STARS CANVAS ── */
+(function(){
+  const c=document.getElementById('stars-canvas');
+  const ctx=c.getContext('2d');
+  let W,H;
+  function resize(){W=c.width=window.innerWidth;H=c.height=window.innerHeight;}
+  resize(); window.addEventListener('resize',resize);
+  const stars=Array.from({length:220},()=>({
+    x:Math.random(),y:Math.random(),
+    r:Math.random()*1.4+.3,
+    o:Math.random()*.7+.2,
+    sp:Math.random()*.02+.005,
+    ph:Math.random()*Math.PI*2
+  }));
+  let t=0;
+  function draw(){
+    t++;ctx.clearRect(0,0,W,H);
+    stars.forEach(s=>{
+      const op=s.o*(0.4+0.6*Math.sin(t*s.sp+s.ph));
+      ctx.globalAlpha=op;ctx.fillStyle='#fff';
+      ctx.beginPath();ctx.arc(s.x*W,s.y*H,s.r,0,Math.PI*2);ctx.fill();
+    });
+    ctx.globalAlpha=1;
+    requestAnimationFrame(draw);
+  }
+  draw();
+  /* Shooting stars */
+  function shoot(){
+    const el=document.createElement('div');
+    el.className='sstar';
+    const sx=Math.random()*80+10;const sy=Math.random()*30;
+    el.style.left=sx+'%';el.style.top=sy+'%';
+    document.body.appendChild(el);
+    el.animate([
+      {opacity:0,transform:'translate(0,0) rotate(-35deg)'},
+      {opacity:1,transform:'translate(20px,20px) rotate(-35deg)',offset:.08},
+      {opacity:.9,transform:'translate(200px,200px) rotate(-35deg)',offset:.85},
+      {opacity:0,transform:'translate(250px,250px) rotate(-35deg)'}
+    ],{duration:1400,easing:'ease-out'}).onfinish=()=>el.remove();
+  }
+  setInterval(shoot,3200);
+})();
+
+/* ── PAGE NAV ── */
+const PAGES=['hero','about','skills','projects','exp','contact'];
+let current=0;
+function showPage(name){
+  const idx=PAGES.indexOf(name);
+  if(idx<0)return;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  current=idx;
+  // Go back btn
+  document.getElementById('go-back').classList.toggle('show',name==='contact');
+  document.getElementById('contact-btn').style.display=name==='contact'?'none':'block';
+  // Reset bracket boxes
+  document.querySelectorAll('[id$="-info"]').forEach(el=>el.classList.add('hidden'));
+  document.querySelectorAll('[id$="-cto"]').forEach(el=>el.style.display='');
+  // scroll icon direction
+  document.getElementById('scroll-icon').textContent=idx===PAGES.length-1?'↑':'↓';
+}
+function goBack(){showPage('hero');}
+
+/* ── SCROLL NAV ── */
+let scrollLock=false;
+function scrollTo(dir){
+  if(scrollLock)return;scrollLock=true;
+  setTimeout(()=>scrollLock=false,800);
+  const next=Math.max(0,Math.min(PAGES.length-1,current+dir));
+  showPage(PAGES[next]);
+}
+window.addEventListener('wheel',e=>scrollTo(e.deltaY>0?1:-1),{passive:true});
+document.getElementById('scroll-icon').addEventListener('click',()=>scrollTo(current===PAGES.length-1?-1:1));
+
+/* touch swipe */
+let ty=0;
+document.addEventListener('touchstart',e=>ty=e.touches[0].clientY,{passive:true});
+document.addEventListener('touchend',e=>{const d=ty-e.changedTouches[0].clientY;if(Math.abs(d)>40)scrollTo(d>0?1:-1);},{passive:true});
+
+/* ── ENTER / CLICK TO OPEN ── */
+function handleEnter(){scrollTo(1);}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter')handleEnter();
+  if(e.key==='ArrowDown'||e.key==='ArrowRight')scrollTo(1);
+  if(e.key==='ArrowUp'||e.key==='ArrowLeft')scrollTo(-1);
+});
+
+function toggleInfo(infoId,ctoId){
+  const info=document.getElementById(infoId);
+  const cto=document.getElementById(ctoId);
+  info.classList.remove('hidden');
+  cto.style.display='none';
+}
+/* hidden helper */
+const style=document.createElement('style');
+style.textContent='.hidden{display:none!important}';
+document.head.appendChild(style);
+
+/* ── PROJECTS DATA ── */
+const projects=[
+  {num:'PROJECT 1 :',title:'CINEMANOV — MOVIE BOOKING',desc:'Production-grade MERN app with seat selection, booking confirmations, and admin panel. Scaled to <strong>500+ active users</strong> with <strong>30% reduction</strong> in admin workload.<br><br><span class="tag">MongoDB</span><span class="tag">Express</span><span class="tag">React</span><span class="tag">Node.js</span>'},
+  {num:'PROJECT 2 :',title:'COIMBATORE DRIVES — CAR RENTAL',desc:'Full-stack rental platform with interactive calendar, JWT auth, rating system. Slashed booking time by <strong>40%</strong> and boosted satisfaction by <strong>25%</strong>.<br><br><span class="tag">FastAPI</span><span class="tag">React.js</span><span class="tag">SQLite</span><span class="tag">JWT</span>'},
+  {num:'PROJECT 3 :',title:'NETWORK INTRUSION DETECTION',desc:'End-to-end ML pipeline detecting malicious traffic with <strong>95% accuracy</strong> on UNSW-NB15 dataset. <strong>20% efficiency</strong> improvement over baseline.<br><br><span class="tag">Python</span><span class="tag">Scikit-learn</span><span class="tag">Pandas</span><span class="tag">Matplotlib</span>'},
+  {num:'PROJECT 4 :',title:'CHITHUB — CHIT FUND SYSTEM',desc:'Java desktop system automating chit fund management with bidding automation, member tracking, and payment records via a Swing interface.<br><br><span class="tag">Java</span><span class="tag">Swing</span><span class="tag">MySQL</span>'},
+];
+let projIdx=0;
+function changeProject(d){
+  projIdx=(projIdx+d+projects.length)%projects.length;
+  document.getElementById('proj-num').textContent=projects[projIdx].num;
+  document.getElementById('proj-title').textContent=projects[projIdx].title;
+  document.getElementById('proj-desc').innerHTML=projects[projIdx].desc;
+  document.getElementById('proj-info').classList.add('hidden');
+  document.getElementById('proj-cto').style.display='';
+}
+
+/* ── EXPERIENCE DATA ── */
+const exps=[
+  {name:'FULL STACK DEVELOPER INTERN',date:'APRIL 2025 — PRESENT',desc:'Built and shipped <strong>Passion India</strong> at Scorpleo Technologies. Engineered <strong>Vue.js frontend</strong>, designed <strong>NestJS backend APIs</strong>, and managed <strong>PostgreSQL schemas</strong>.<br><br><span class="tag">Vue.js</span><span class="tag">NestJS</span><span class="tag">PostgreSQL</span><span class="tag">TypeScript</span>'},
+  {name:'DIRECTOR OF INTERNATIONAL SERVICE',date:'JUNE 2024 — PRESENT',desc:'Spearheaded international initiatives at <strong>Rotaract Club CIT</strong>, forging partnerships across <strong>40+ clubs</strong> in multiple countries. Organized cross-cultural events and humanitarian projects.<br><br><span class="tag">Leadership</span><span class="tag">Global Outreach</span><span class="tag">Event Management</span>'},
+  {name:'JOINT SECRETARY',date:'JUNE 2023 — JUNE 2024',desc:'Coordinated campus-wide fitness programs at <strong>Fit India Club CIT</strong>. Drove student engagement through creative initiatives promoting holistic health and wellness.<br><br><span class="tag">Leadership</span><span class="tag">Event Planning</span><span class="tag">Wellness</span>'},
+];
+let expIdx=0;
+function changeExp(d){
+  expIdx=(expIdx+d+exps.length)%exps.length;
+  document.getElementById('exp-name').textContent=exps[expIdx].name;
+  document.getElementById('exp-date').textContent=exps[expIdx].date;
+  document.getElementById('exp-desc').innerHTML=exps[expIdx].desc;
+  document.getElementById('exp-info').classList.add('hidden');
+  document.getElementById('exp-cto').style.display='';
+}
+
+/* ── CONTACT SUBMIT ── */
+function submitContact(btn){
+  btn.textContent='TRANSMITTED ✓';
+  btn.style.color='#4ade80';btn.style.borderColor='#4ade80';
+  setTimeout(()=>{btn.textContent='SEND MESSAGE →';btn.style.color='';btn.style.borderColor='';},3000);
+}
+</script>
+</body>
+</html>
